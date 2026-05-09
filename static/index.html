@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>企业级能耗与设备管理中枢 (Mini-EMS)</title>
+    <!-- 引入漂亮的字体和图标 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar glass">
+            <div class="logo">
+                <i class='bx bx-bolt-circle'></i>
+                <div>
+                    <h2>GC-EMS Pro</h2>
+                    <p>AI-Powered Management</p>
+                </div>
+            </div>
+            <ul class="nav-links">
+                <li class="active" onclick="switchTab('dashboard')"><i class='bx bxs-dashboard'></i> 实时总览大屏</li>
+                <li onclick="switchTab('employees')"><i class='bx bx-user-circle'></i> 人事档案中心</li>
+                <li onclick="switchTab('equipment')"><i class='bx bx-server'></i> 硬核设备台账</li>
+                <li onclick="switchTab('repairs')"><i class='bx bx-wrench'></i> 智能维保工单</li>
+                <li onclick="switchTab('energy')"><i class='bx bx-line-chart'></i> 能耗波动监控</li>
+            </ul>
+            <div class="live-indicator">
+                <i class='bx bx-broadcast blink'></i>
+                <span>OpenClaw 神经元链接正常</span>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="content">
+            <header class="topbar glass">
+                <div class="search-box">
+                    <i class='bx bx-search'></i>
+                    <input type="text" placeholder="全局搜索设备、工单、人员 (支持 AI 分析)...">
+                </div>
+                <div class="user-profile">
+                    <div class="auto-refresh-toggle">
+                        <span style="font-size: 13px; color: var(--text-muted);">实时数据流</span>
+                        <label class="switch">
+                            <input type="checkbox" checked id="autoRefreshToggle">
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Admin" alt="admin">
+                    <span>系统超级管理员</span>
+                </div>
+            </header>
+
+            <!-- Dashboard Tab -->
+            <section id="tab-dashboard" class="tab-pane active">
+                <div class="header-action">
+                    <h2>工厂整体运营态势</h2>
+                    <button class="btn btn-primary" onclick="showToast('正在生成环境分析报告...')"><i class='bx bx-download'></i> 导出报表</button>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card glass primary-glow">
+                        <div class="stat-icon"><i class='bx bx-chip'></i></div>
+                        <div class="stat-info">
+                            <h3>运行中设备总计</h3>
+                            <div class="value" id="stat-eq">0</div>
+                            <p class="trend up"><i class='bx bx-up-arrow-alt'></i> 较上月增加 12%</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass">
+                        <div class="stat-icon"><i class='bx bx-group'></i></div>
+                        <div class="stat-info">
+                            <h3>在岗人员编制</h3>
+                            <div class="value" id="stat-emp">0</div>
+                            <p class="trend up"><i class='bx bx-up-arrow-alt'></i> 编制内人员</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass warning-glow">
+                        <div class="stat-icon"><i class='bx bx-error'></i></div>
+                        <div class="stat-info">
+                            <h3>待处理红色工单</h3>
+                            <div class="value warning" id="stat-rep">0</div>
+                            <p class="trend down"><i class='bx bx-down-arrow-alt'></i> 解决效率提升</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass danger-glow">
+                        <div class="stat-icon"><i class='bx bx-bell-minus'></i></div>
+                        <div class="stat-info">
+                            <h3>设备离线告警</h3>
+                            <div class="value danger" id="stat-alert">0</div>
+                            <p class="trend neutral"><i class='bx bx-minus'></i> 需立即干预</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-section">
+                    <div class="chart-container glass">
+                        <h3>近7日全厂能耗走势 (kWh)</h3>
+                        <canvas id="energyChart"></canvas>
+                    </div>
+                    <div class="chart-container glass">
+                        <h3>故障类型占比分析</h3>
+                        <canvas id="repairChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Employees Tab -->
+            <section id="tab-employees" class="tab-pane">
+                <div class="header-action">
+                    <h2>人事档案中心</h2>
+                    <button class="btn btn-primary" onclick="openModal('employeeModal')"><i class='bx bx-plus'></i> 录入新员工</button>
+                </div>
+                <div class="table-container glass">
+                    <table id="employees-table">
+                        <thead>
+                            <tr>
+                                <th>工号</th>
+                                <th>全名</th>
+                                <th>归属部门</th>
+                                <th>职级/岗位</th>
+                                <th>联系方式</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Equipment Tab -->
+            <section id="tab-equipment" class="tab-pane">
+                <div class="header-action">
+                    <h2>硬核设备台账</h2>
+                </div>
+                <div class="table-container glass">
+                    <table id="equipment-table">
+                        <thead>
+                            <tr>
+                                <th>设备铭牌</th>
+                                <th>类型规格</th>
+                                <th>物理定位</th>
+                                <th>健康状态</th>
+                                <th>负责人</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Repairs Tab -->
+            <section id="tab-repairs" class="tab-pane">
+                <div class="header-action">
+                    <h2>智能维保工单流转</h2>
+                </div>
+                <div class="table-container glass">
+                    <table id="repairs-table">
+                        <thead>
+                            <tr>
+                                <th>系统编号</th>
+                                <th>报修设备</th>
+                                <th>故障剖析</th>
+                                <th>提单人</th>
+                                <th>工单状态</th>
+                                <th>响应定级</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Energy Tab -->
+            <section id="tab-energy" class="tab-pane">
+                <div class="header-action">
+                    <h2>能耗波动监控</h2>
+                    <button class="btn btn-primary" onclick="showToast('正在配置智能电表网关...')"><i class='bx bx-plus'></i> 接入新电表</button>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card glass primary-glow">
+                        <div class="stat-icon"><i class='bx bx-bolt-circle'></i></div>
+                        <div class="stat-info">
+                            <h3>本月总用电量 (kWh)</h3>
+                            <div class="value" id="energy-elec">0</div>
+                            <p class="trend"><i class='bx bx-bar-chart-alt-2'></i> 动态汇总计算</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass warning-glow">
+                        <div class="stat-icon"><i class='bx bx-water'></i></div>
+                        <div class="stat-info">
+                            <h3>本月总用水量 (吨)</h3>
+                            <div class="value warning" id="energy-water">0</div>
+                            <p class="trend"><i class='bx bx-bar-chart-alt-2'></i> 动态汇总计算</p>
+                        </div>
+                    </div>
+                    <div class="stat-card glass danger-glow">
+                        <div class="stat-icon"><i class='bx bxs-hot'></i></div>
+                        <div class="stat-info">
+                            <h3>本月燃气耗量 (m³)</h3>
+                            <div class="value danger" id="energy-gas">0</div>
+                            <p class="trend"><i class='bx bx-bar-chart-alt-2'></i> 动态汇总计算</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-container glass" style="margin-top: 20px;">
+                    <table id="energy-table">
+                        <thead>
+                            <tr>
+                                <th>记录日期</th>
+                                <th>采集区域</th>
+                                <th>有效电耗 (kWh)</th>
+                                <th>有效水耗 (吨)</th>
+                                <th>燃气耗量 (m³)</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <div id="employeeModal" class="modal">
+        <div class="modal-content glass">
+            <span class="close" onclick="closeModal('employeeModal')">&times;</span>
+            <h2>新增系统员工</h2>
+            <form id="employeeForm">
+                <div class="form-group">
+                    <label>真实姓名</label>
+                    <input type="text" id="empName" required placeholder="请输入姓名">
+                </div>
+                <div class="form-group">
+                    <label>分配工号</label>
+                    <input type="text" id="empNo" required placeholder="如 EMP2026XXX">
+                </div>
+                <div class="form-group">
+                    <label>所属部门ID</label>
+                    <select id="empDept">
+                        <option value="1">1 - 生产部</option>
+                        <option value="2">2 - 研发部</option>
+                        <option value="3">3 - 质检部</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>职级岗位</label>
+                    <input type="text" id="empPos" required placeholder="工程师 / 主管">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 15px;">保存录入</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification System -->
+    <div id="toast-container"></div>
+
+    <script src="static/app.js"></script>
+</body>
+</html>
